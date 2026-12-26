@@ -45,15 +45,16 @@ This better reflects uncertainty for a blockbuster forecast such as Avatar 3.
 
 Avatar 3 domestic opening weekend forecast:
 
-* Point estimate: $161M
-* 80% conditioned prediction interval: $23M - $792M
+* Point estimate: $114M
+* 80% conditioned prediction interval: $22M - $578M
+* Actual opening (Box Office Mojo, recorded in `data/raw`): $89.2M, inside the interval
 
 Interpretation: the interval reflects historical model error among comparable large releases and should be treated as probabilistic uncertainty, not scenario bounds.
 
 ## Repository structure
 
 ```
-avatar3-opening-forecast/
+box-office-dataset-and-modeling/
 ├── README.md
 ├── requirements.txt
 ├── .gitignore
@@ -67,11 +68,12 @@ avatar3-opening-forecast/
 │   ├── raw/
 │   │   └── raw_movies_all.csv
 │   └── processed/
-│       └── preprocessed_movies_all.csv
+│       ├── preprocessed_movies_all.csv
+│       └── preprocessed_avatar3_only.csv
 │
 └── artifacts/
     └── avatar3_forecast/
-        ├── final_model.pkl
+        ├── model.pkl
         ├── feature_cols.json
         ├── metrics_backtest.csv
         └── avatar3_prediction.json
@@ -82,8 +84,8 @@ avatar3-opening-forecast/
 
 1. Clone the repository
 
-   git clone [https://github.com/56Percentt/avatar3-opening-forecast.git](https://github.com/56Percentt/avatar3-opening-forecast.git)
-   cd avatar3-opening-forecast
+   git clone [https://github.com/56Percentt/box-office-dataset-and-modeling.git](https://github.com/56Percentt/box-office-dataset-and-modeling.git)
+   cd box-office-dataset-and-modeling
 
 2. Install dependencies
 
@@ -97,9 +99,13 @@ Open and run:
 
 The notebook assumes the repository structure is preserved and loads data via repository-relative paths.
 
+To rebuild the dataset with `notebooks/01_box_office_dataset_builder.ipynb`, set your own TMDB key in the `TMDB_API_KEY` environment variable first. Never write the key in the notebook. The builder writes to `star_schema_output/`, so copy the new CSV files into `data/` before running the forecast notebook.
+
 ## Interpretation notes and limitations
 
 * This is a forecast, not a guarantee.
+* The point estimate is sensitive to randomness in XGBoost: retraining with 20 different random seeds gave estimates from about $102M to $257M (median about $168M), so the $114M above, from seed 42, is near the low end. The interval is more informative than the single number.
+* These results were regenerated after Avatar 3's release, to correct a data leak and an unstable sort order in an earlier version. The model itself was not retuned.
 * Prediction intervals are statistical and reflect historical model error.
 * Lower bounds represent rare underperformance within the conditioned class and may be economically implausible for Avatar 3 given franchise strength; they are retained for statistical honesty.
 * The model intentionally excludes post-release signals (reviews, word-of-mouth, realized popularity) to preserve causal validity.
