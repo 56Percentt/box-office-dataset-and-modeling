@@ -30,7 +30,7 @@ Historical movie data is compiled and cleaned in a dedicated notebook. Raw data 
 
   1. Median baseline
   2. Ridge regression
-  3. XGBoost regressor
+  3. XGBoost regressor, averaged over 20 random seeds
 
 ### Uncertainty estimation (prediction interval)
 
@@ -45,8 +45,8 @@ This better reflects uncertainty for a blockbuster forecast such as Avatar 3.
 
 Avatar 3 domestic opening weekend forecast:
 
-* Point estimate: $114M
-* 80% conditioned prediction interval: $22M - $578M
+* Point estimate: $158M
+* 80% conditioned prediction interval: $34M - $651M
 * Actual opening (Box Office Mojo, recorded in `data/raw`): $89.2M, inside the interval
 
 Interpretation: the interval reflects historical model error among comparable large releases and should be treated as probabilistic uncertainty, not scenario bounds.
@@ -87,7 +87,7 @@ box-office-dataset-and-modeling/
    git clone [https://github.com/56Percentt/box-office-dataset-and-modeling.git](https://github.com/56Percentt/box-office-dataset-and-modeling.git)
    cd box-office-dataset-and-modeling
 
-2. Install dependencies
+2. Install dependencies (Python 3.12 or later)
 
    python -m pip install -r requirements.txt
 
@@ -104,8 +104,8 @@ To rebuild the dataset with `notebooks/01_box_office_dataset_builder.ipynb`, set
 ## Interpretation notes and limitations
 
 * This is a forecast, not a guarantee.
-* The point estimate is sensitive to randomness in XGBoost: retraining with 20 different random seeds gave estimates from about $102M to $257M (median about $168M), so the $114M above, from seed 42, is near the low end. The interval is more informative than the single number.
-* These results were regenerated after Avatar 3's release, to correct a data leak and an unstable sort order in an earlier version. The model itself was not retuned.
+* A single XGBoost run is sensitive to its random seed: the 20 individual models gave estimates from about $97M to $240M. The forecast averages them in log space to reduce that effect, but the interval is still more informative than the single number.
+* These results were regenerated after Avatar 3's release, to correct a data leak, fix an unstable sort order and average over random seeds. The other model settings were not changed.
 * Prediction intervals are statistical and reflect historical model error.
 * Lower bounds represent rare underperformance within the conditioned class and may be economically implausible for Avatar 3 given franchise strength; they are retained for statistical honesty.
 * The model intentionally excludes post-release signals (reviews, word-of-mouth, realized popularity) to preserve causal validity.
